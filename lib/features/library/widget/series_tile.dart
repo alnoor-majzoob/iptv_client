@@ -14,19 +14,22 @@ class SeriesItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Poster(
-      url: series.posterUrl ?? '',
-      title: series.name,
-      onTap: () {
-        context.goTo(
-          BlocProvider(
-            create: (context) =>
-                SeriesDetailsCubit(repository: getXtreamRepository())
-                  ..getdetails(series.seriesId),
-            child: SeriesDetailsPage(series: series),
-          ),
-        );
-      },
+    return Hero(
+      tag: 'series_${series.seriesId}',
+      child: Poster(
+        url: series.posterUrl ?? '',
+        title: series.name,
+        onTap: () {
+          context.goTo(
+            BlocProvider(
+              create: (context) =>
+                  SeriesDetailsCubit(repository: getXtreamRepository())
+                    ..getdetails(series.seriesId),
+              child: SeriesDetailsPage(series: series),
+            ),
+          );
+        },
+      ),
     );
   }
 }

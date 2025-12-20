@@ -107,6 +107,10 @@ class XtreamCodeRepository {
     return details;
   }
 
+  Future<EPG> getEgp() async {
+    return await detailsClient.epg();
+  }
+
   static const _vodCategoriesCacheKey = 'vod_cat_cache';
   static const _seriesCategoriesCacheKey = 'series_cat_cache';
   static const _liveCategoriesCacheKey = 'live_cat_cache';

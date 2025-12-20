@@ -5,9 +5,11 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iptv_client/core/app/service_locator.dart';
+import 'package:iptv_client/core/util/custom_image_cache_manager.dart';
 import 'package:iptv_client/core/util/date_formatter.dart';
 import 'package:iptv_client/core/util/duration_formatter.dart';
 import 'package:iptv_client/core/util/theme_ext.dart';
+import 'package:iptv_client/core/widget/erro_text.dart';
 import 'package:iptv_client/core/widget/go_to_ext.dart';
 import 'package:iptv_client/core/widget/loader.dart';
 import 'package:iptv_client/features/library/cubit/vod_details_cubit.dart';
@@ -38,7 +40,12 @@ class VodDetailsPage extends StatelessWidget {
           }
 
           if (state is VodDetailsError) {
-            return Center(child: Text(state.message));
+            return ErrorText(
+              message: state.message,
+              onRetery: () {
+                context.read<VodDetailsCubit>().getdetails(vod.streamId);
+              },
+            );
           }
 
           return SizedBox();
@@ -56,7 +63,12 @@ class VodDetailsPage extends StatelessWidget {
                 context.goTo(
                   BlocProvider(
                     create: (context) => VideoPlayerCubit()..playVod(url),
-                    child: VideoPlayerPage(),
+                    child: VideoPlayerPage(
+                      title:
+                          state.details.movieData.name ??
+                          state.details.movieData.title ??
+                          '',
+                    ),
                   ),
                 );
               },
@@ -87,14 +99,18 @@ class VodDetailsPage extends StatelessWidget {
             child: Stack(
               fit: StackFit.loose,
               children: [
-                CachedNetworkImage(
-                  imageUrl: vod.posterUrl ?? '',
-                  placeholder: (context, url) => Loader(),
-                  errorWidget: (context, url, error) =>
-                      Icon(FluentIcons.image_48_filled, size: 150),
-                  width: double.infinity,
-                  height: posterHeight,
-                  fit: BoxFit.cover,
+                Hero(
+                  tag: 'vod_${vod.streamId}',
+                  child: CachedNetworkImage(
+                    cacheManager: CustomImageCacheManager(),
+                    imageUrl: vod.posterUrl ?? '',
+                    placeholder: (context, url) => Loader(),
+                    errorWidget: (context, url, error) =>
+                        Icon(FluentIcons.image_48_filled, size: 150),
+                    width: double.infinity,
+                    height: posterHeight,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Positioned.fill(
                   child: Container(

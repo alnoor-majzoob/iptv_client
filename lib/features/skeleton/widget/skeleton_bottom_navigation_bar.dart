@@ -13,12 +13,12 @@ class SkeletonBottomNavigationBar extends StatelessWidget {
     return BottomNavigationBar(
       currentIndex: skeletonCubit.state,
       onTap: (value) => skeletonCubit.selectPage(value),
-      elevation: 0,
       iconSize: 20.5,
       selectedItemColor: Theme.of(context).colorScheme.onSurface,
       unselectedItemColor: Theme.of(
         context,
       ).colorScheme.onSurface.withValues(alpha: 0.25),
+      elevation: 0,
       showUnselectedLabels: true,
       items: items(context),
     );

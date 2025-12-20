@@ -2,10 +2,12 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iptv_client/core/app/service_locator.dart';
+import 'package:iptv_client/core/util/custom_image_cache_manager.dart';
 import 'package:iptv_client/core/util/theme_ext.dart';
 import 'package:iptv_client/core/widget/go_to_ext.dart';
 import 'package:iptv_client/features/player/cubit/video_player_cubit.dart';
 import 'package:iptv_client/features/player/page/video_player_page.dart';
+import 'package:iptv_client/features/setting/cubit/setting_cubit.dart';
 import 'package:muxa_xtream/muxa_xtream.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:xtream_code_client/xtream_code_client.dart' as xt;
@@ -23,7 +25,7 @@ class LiveChannelItemTile extends StatelessWidget {
         padding: EdgeInsets.all(15),
         decoration: BoxDecoration(
           color: context.scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(35),
+          borderRadius: BorderRadius.circular(18),
           gradient: LinearGradient(
             colors: [Colors.transparent, Colors.black12, Colors.black38],
             begin: AlignmentGeometry.topCenter,
@@ -36,6 +38,7 @@ class LiveChannelItemTile extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(15),
                 child: CachedNetworkImage(
+                  cacheManager: CustomImageCacheManager(),
                   width: double.infinity,
                   height: double.infinity,
                   imageUrl: channel.logoUrl ?? '',
@@ -72,13 +75,13 @@ class LiveChannelItemTile extends StatelessWidget {
   void _playLiveChannel(BuildContext context) {
     final url = serviceLocator<xt.XtreamCodeClient>().streamUrl(
       channel.streamId,
-      ['ts'],
+      [context.read<SettingCubit>().state.liveExt],
     );
 
     context.goTo(
       BlocProvider(
         create: (context) => VideoPlayerCubit()..playLiveChannel(url),
-        child: VideoPlayerPage(),
+        child: VideoPlayerPage(title: channel.name),
       ),
     );
   }

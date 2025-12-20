@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:iptv_client/features/library/utils/error_formatter.dart';
 
 import 'package:iptv_client/repository/xtream_code_repository.dart';
 
@@ -33,7 +34,8 @@ class CategoryItemsCubit extends Cubit<CategoryItemsState> {
         .getCategoryItems(type: type, categoryId: categoryId)
         .then((items) => emit(CategoryItemsLoaded(items.cast())))
         .catchError((err) {
-          emit(CategoryItemsError(message: err.toString()));
+          String message = formatError(err);
+          emit(CategoryItemsError(message: message));
         });
   }
 }

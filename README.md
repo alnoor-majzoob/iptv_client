@@ -15,10 +15,10 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
-اكس ☑️☑️ 
+اكس
 
+http://emakarter.ddns.net:8008
 
+usr: roman_ioan
 
-http://portal.alliptvapp.com:8080
-ᴜsᴇʀɴᴀᴍᴇ 954616376223
-ᴘᴀssᴡᴏʀᴅ 262237054938
+psw: gdQjnRyWhk7g2jP

@@ -7,6 +7,7 @@ import 'package:iptv_client/core/widget/go_to_ext.dart';
 import 'package:iptv_client/core/widget/loader.dart';
 import 'package:iptv_client/features/auth/cubit/auth_cubit.dart';
 import 'package:iptv_client/features/auth/page/login_page.dart';
+import 'package:iptv_client/features/setting/cubit/setting_cubit.dart';
 import 'package:iptv_client/features/skeleton/cubit/skeleton_cubit.dart';
 import 'package:iptv_client/features/skeleton/page/skeleton_page.dart';
 
@@ -15,35 +16,54 @@ class NourTvApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AuthCubit(serviceLocator())..checkAuthState(),
-      child: MaterialApp(
-        builder: DevicePreview.appBuilder,
-        locale: DevicePreview.locale(context),
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-          textTheme: GoogleFonts.changaOneTextTheme(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => AuthCubit(serviceLocator())..checkAuthState(),
         ),
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: BlocListener<AuthCubit, AuthState>(
-            listener: (context, state) {
-              if (state is AuthAuthenticated) {
-                context.goReplacement(
-                  BlocProvider(
-                    create: (contetx) => SkeletonCubit(),
-                    child: SkeletonPage(),
-                  ),
-                );
-              }
+        BlocProvider(create: (_) => SettingCubit()),
+      ],
+      child: BlocBuilder<SettingCubit, SettingState>(
+        builder: (context, settingState) {
+          return MaterialApp(
+            builder: DevicePreview.appBuilder,
+            locale: DevicePreview.locale(context),
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: Color(settingState.themeColor),
+              ),
+              textTheme: GoogleFonts.changaOneTextTheme(),
+            ),
+            home: Scaffold(
+              body: BlocListener<AuthCubit, AuthState>(
+                listener: (context, authState) {
+                  if (authState is AuthAuthenticated) {
+                    context.goReplacement(
+                      MultiBlocProvider(
+                        providers: [
+                          BlocProvider(create: (_) => SkeletonCubit()),
+                          BlocProvider.value(value: context.read<AuthCubit>()),
+                        ],
+                        child: const SkeletonPage(),
+                      ),
+                    );
+                  }
 
-              if (state is AuthUnAuthenticated) {
-                context.goReplacement(LoginPage());
-              }
-            },
-            child: Loader(),
-          ),
-        ),
+                  if (authState is AuthUnAuthenticated) {
+                    context.goReplacement(
+                      BlocProvider.value(
+                        value: context.read<AuthCubit>(),
+                        child: const LoginPage(),
+                      ),
+                    );
+                  }
+                },
+                child: Loader(),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

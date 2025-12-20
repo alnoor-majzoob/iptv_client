@@ -57,7 +57,7 @@ class SeasonViewPage extends StatelessWidget {
               return url;
             }).toList(),
           ),
-        child: VideoPlayerPage(),
+        child: VideoPlayerPage(title: episode.title ?? ''),
       ),
     );
   }

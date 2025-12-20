@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:iptv_client/core/util/custom_image_cache_manager.dart';
 
 import 'package:iptv_client/core/util/theme_ext.dart';
 import 'package:iptv_client/core/widget/loader.dart';
@@ -17,7 +18,7 @@ class Poster extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(35),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
           decoration: BoxDecoration(
             color: context.scheme.surfaceContainerHighest,
@@ -26,6 +27,7 @@ class Poster extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: CachedNetworkImage(
+                  cacheManager: CustomImageCacheManager(),
                   imageUrl: url,
                   fit: BoxFit.cover,
                   placeholder: (context, url) => Loader(useBackground: true),

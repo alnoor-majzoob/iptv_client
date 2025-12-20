@@ -14,19 +14,22 @@ class VodItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Poster(
-      url: vod.posterUrl ?? '',
-      title: vod.name,
-      onTap: () {
-        context.goTo(
-          BlocProvider(
-            create: (context) =>
-                VodDetailsCubit(repository: getXtreamRepository())
-                  ..getdetails(vod.streamId),
-            child: VodDetailsPage(vod: vod),
-          ),
-        );
-      },
+    return Hero(
+      tag: 'vod_${vod.streamId}',
+      child: Poster(
+        url: vod.posterUrl ?? '',
+        title: vod.name,
+        onTap: () {
+          context.goTo(
+            BlocProvider(
+              create: (context) =>
+                  VodDetailsCubit(repository: getXtreamRepository())
+                    ..getdetails(vod.streamId),
+              child: VodDetailsPage(vod: vod),
+            ),
+          );
+        },
+      ),
     );
   }
 }

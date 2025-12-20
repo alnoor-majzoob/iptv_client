@@ -10,34 +10,51 @@ class ErrorText extends StatelessWidget {
     super.key,
     required this.message,
     this.onRetery,
-    this.maxLines,
+    this.maxLines = 5,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          message,
-          style: context.textTheme.bodyMedium?.copyWith(
-            color: context.scheme.error,
-            letterSpacing: 0.25,
-          ),
-          maxLines: maxLines,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-        ),
-        if (onRetery != null)
-          Align(
-            alignment: Alignment.center,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 15),
-              child: TextButton(onPressed: onRetery, child: Text('Retery')),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(25),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              message,
+              style: context.textTheme.bodyLarge?.copyWith(
+                color: context.scheme.error,
+                letterSpacing: 1.5,
+              ),
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
-          ),
-      ],
+            if (onRetery != null)
+              Align(
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 15),
+                  child: TextButton(
+                    onPressed: onRetery,
+                    style: TextButton.styleFrom(
+                      backgroundColor: context.scheme.primaryContainer,
+                      padding: EdgeInsets.symmetric(horizontal: 25),
+                    ),
+                    child: Text(
+                      'Retery',
+                      style: context.textTheme.bodyLarge?.copyWith(
+                        color: context.scheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

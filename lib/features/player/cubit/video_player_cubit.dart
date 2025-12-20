@@ -20,6 +20,9 @@ class VideoPlayerState extends Equatable {
   final AudioTrack? currentAudioTrack;
   final SubtitleTrack? currentSubtitleTrack;
 
+  // Title
+  final bool showTitle;
+
   const VideoPlayerState({
     this.status = PlayerStatus.initial,
     this.errorMessage,
@@ -29,6 +32,7 @@ class VideoPlayerState extends Equatable {
     this.currentVideoTrack,
     this.currentAudioTrack,
     this.currentSubtitleTrack,
+    this.showTitle = false,
   });
 
   VideoPlayerState copyWith({
@@ -40,6 +44,7 @@ class VideoPlayerState extends Equatable {
     VideoTrack? currentVideoTrack,
     AudioTrack? currentAudioTrack,
     SubtitleTrack? currentSubtitleTrack,
+    bool? showTitle,
   }) {
     return VideoPlayerState(
       status: status ?? this.status,
@@ -50,6 +55,7 @@ class VideoPlayerState extends Equatable {
       currentVideoTrack: currentVideoTrack ?? this.currentVideoTrack,
       currentAudioTrack: currentAudioTrack ?? this.currentAudioTrack,
       currentSubtitleTrack: currentSubtitleTrack ?? this.currentSubtitleTrack,
+      showTitle: showTitle ?? this.showTitle,
     );
   }
 
@@ -63,6 +69,7 @@ class VideoPlayerState extends Equatable {
     currentVideoTrack,
     currentAudioTrack,
     currentSubtitleTrack,
+    showTitle,
   ];
 }
 
@@ -76,15 +83,12 @@ class VideoPlayerCubit extends Cubit<VideoPlayerState> {
 
   VideoPlayerCubit() : super(const VideoPlayerState()) {
     // 1. Initialize Player
-    player = Player(
-      configuration: const PlayerConfiguration(
-        // Enable hardware acceleration for performance
-        vo: 'gpu',
-      ),
-    );
+    player = Player();
 
     _initListeners();
   }
+
+  final _defaultHeaders = {"User-Agent": "Mozilla/5.0", "Accept": "*/*"};
 
   void _initListeners() {
     // Listen to available tracks (Video/Audio/Sub) updates
@@ -133,18 +137,10 @@ class VideoPlayerCubit extends Cubit<VideoPlayerState> {
     emit(state.copyWith(status: PlayerStatus.loading));
 
     try {
-      // Set properties directly on the MPV backend for Live
-      // 'network-caching': 0 or very low to reduce latency
-      final native = player.platform;
-      if (native is NativePlayer) {
-        await native.setProperty('network-caching', '0');
-        await native.setProperty('cache', 'no');
-
-        // 'demuxer-max-bytes': Limit buffer size to prevent lagging behind live edge
-        await native.setProperty('demuxer-max-bytes', '500KiB');
-
-        await native.open(Media(url));
-      }
+      await player.open(Media(url, httpHeaders: _defaultHeaders));
+      player.stream.completed.listen((_) async {
+        await player.open(Media(url, httpHeaders: _defaultHeaders));
+      });
     } catch (e) {
       emit(
         state.copyWith(status: PlayerStatus.error, errorMessage: e.toString()),
@@ -159,7 +155,7 @@ class VideoPlayerCubit extends Cubit<VideoPlayerState> {
     try {
       // Enable cache and give it a healthy buffer size (e.g., 100MB)
       // VideoCaching.precache(url);
-      await player.open(Media(url));
+      await player.open(Media(url, httpHeaders: _defaultHeaders));
     } catch (e) {
       emit(
         state.copyWith(status: PlayerStatus.error, errorMessage: e.toString()),
@@ -172,19 +168,12 @@ class VideoPlayerCubit extends Cubit<VideoPlayerState> {
     emit(state.copyWith(status: PlayerStatus.loading));
 
     try {
-      // Use VOD settings for episodes
-      final native = player.platform;
-      if (native is NativePlayer) {
-        await native.setProperty('cache', 'yes');
-        await native.setProperty('demuxer-max-bytes', '50MiB');
+      final playlist = Playlist(
+        urls.map((url) => Media(url, httpHeaders: _defaultHeaders)).toList(),
+        index: initialIndex,
+      );
 
-        final playlist = Playlist(
-          urls.map((url) => Media(url)).toList(),
-          index: initialIndex,
-        );
-
-        await native.open(playlist);
-      }
+      await player.open(playlist);
     } catch (e) {
       emit(
         state.copyWith(status: PlayerStatus.error, errorMessage: e.toString()),
@@ -211,6 +200,10 @@ class VideoPlayerCubit extends Cubit<VideoPlayerState> {
 
   void togglePlayPause() {
     player.playOrPause();
+  }
+
+  void toggleTitle() {
+    emit(state.copyWith(showTitle: !state.showTitle));
   }
 
   @override

@@ -4,8 +4,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:iptv_client/core/util/custom_image_cache_manager.dart';
 import 'package:iptv_client/core/util/date_formatter.dart';
 import 'package:iptv_client/core/util/theme_ext.dart';
+import 'package:iptv_client/core/widget/erro_text.dart';
 import 'package:iptv_client/core/widget/go_to_ext.dart';
 import 'package:iptv_client/core/widget/loader.dart';
 import 'package:iptv_client/features/library/cubit/series_details_cubit.dart';
@@ -35,7 +37,12 @@ class SeriesDetailsPage extends StatelessWidget {
           }
 
           if (state is SeriesDetailsError) {
-            return Center(child: Text(state.message));
+            return ErrorText(
+              message: state.message,
+              onRetery: () {
+                context.read<SeriesDetailsCubit>().getdetails(series.seriesId);
+              },
+            );
           }
 
           return SizedBox();
@@ -58,14 +65,18 @@ class SeriesDetailsPage extends StatelessWidget {
             child: Stack(
               fit: StackFit.loose,
               children: [
-                CachedNetworkImage(
-                  imageUrl: series.posterUrl ?? '',
-                  placeholder: (context, url) => Loader(),
-                  errorWidget: (context, url, error) =>
-                      Icon(FluentIcons.image_48_filled, size: 150),
-                  width: double.infinity,
-                  height: posterHeight,
-                  fit: BoxFit.cover,
+                Hero(
+                  tag: 'series_${series.seriesId}',
+                  child: CachedNetworkImage(
+                    cacheManager: CustomImageCacheManager(),
+                    imageUrl: series.posterUrl ?? '',
+                    placeholder: (context, url) => Loader(),
+                    errorWidget: (context, url, error) =>
+                        Icon(FluentIcons.image_48_filled, size: 150),
+                    width: double.infinity,
+                    height: posterHeight,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Positioned.fill(
                   child: Container(

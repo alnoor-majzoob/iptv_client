@@ -1,8 +1,5 @@
 import 'package:xtream_code_client/xtream_code_client.dart';
-// ignore: implementation_imports
-import 'package:xtream_code_client/src/http/http_client_factory.dart'
-    if (dart.library.js_interop) 'package:xtream_code_client/src/http/http_client_factory_web.dart'
-    as http_factory;
+import 'package:http/http.dart' as http;
 
 String createBaseUrl(String url, String username, String password) {
   final uri = '$url/player_api.php?username=$username&password=$password';
@@ -34,7 +31,7 @@ XtreamCodeClient createClient(String url, String username, String password) {
     createStreamUrl(url, username, password),
     createMovieUrl(url, username, password),
     createSeriesUrl(url, username, password),
-    http_factory.httpClient(),
+    http.Client(),
   );
 }
 

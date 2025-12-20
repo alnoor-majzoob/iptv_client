@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:iptv_client/features/library/utils/error_formatter.dart';
 
 import 'package:iptv_client/repository/xtream_code_repository.dart';
 import 'package:xtream_code_client/xtream_code_client.dart';
@@ -33,7 +34,8 @@ class SeriesDetailsCubit extends Cubit<SeriesDetailsState> {
         .getSeriesDetails(id)
         .then((details) => emit(SeriesDetailsLoaded(details)))
         .catchError((err) {
-          emit(SeriesDetailsError(message: err.toString()));
+          String message = formatError(err);
+          emit(SeriesDetailsError(message: message));
         });
   }
 }

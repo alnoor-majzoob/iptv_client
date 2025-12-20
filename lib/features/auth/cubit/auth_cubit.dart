@@ -58,10 +58,11 @@ class AuthCubit extends Cubit<AuthState> {
         });
   }
 
-  void loggout() {
+  void logout() {
     emit(AuthLoading());
     authRepository.logout().then((_) => emit(AuthUnAuthenticated())).catchError(
       (err) {
+        print(err.toString());
         emit(AuthError(message: err.toString()));
       },
     );

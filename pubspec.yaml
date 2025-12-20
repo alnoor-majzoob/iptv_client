@@ -33,6 +33,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_bloc: ^8.1.3
+  hydrated_bloc: 
   equatable: ^2.0.5
   dio: ^5.4.0
   dio_cache_interceptor: ^3.5.0
@@ -54,6 +55,7 @@ dependencies:
   # Icons
   fluentui_system_icons: ^1.1.223
   flutter_secure_storage: ^9.2.4
+  flutter_cache_manager: 
   easy_animated_indexed_stack: ^0.1.0
   device_preview: ^1.3.1
   shimmer: 

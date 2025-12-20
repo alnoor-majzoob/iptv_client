@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iptv_client/core/app/service_locator.dart';
 import 'package:iptv_client/core/util/theme_ext.dart';
+import 'package:iptv_client/core/widget/erro_text.dart';
 import 'package:iptv_client/core/widget/go_to_ext.dart';
 
 import 'package:iptv_client/core/widget/loader.dart';
@@ -37,7 +38,12 @@ class CategoryPage extends StatelessWidget {
               }
 
               if (state is CategoryError) {
-                return Text(state.message);
+                return ErrorText(
+                  message: state.message,
+                  onRetery: () {
+                    context.read<CategoryCubit>().getCategories();
+                  },
+                );
               }
 
               if (state is CategoryLoaded) {
@@ -72,7 +78,7 @@ class CategoryPage extends StatelessWidget {
           repository: getXtreamRepository(),
           type: category.kind,
         )..loadItems(category.id),
-        child: CategoryItemsPage(categoryName: category.name),
+        child: CategoryItemsPage(category: category),
       ),
     );
   }

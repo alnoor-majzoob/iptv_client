@@ -11,16 +11,17 @@ class CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(18);
 
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 5),
+      margin: EdgeInsets.symmetric(vertical: 7.5, horizontal: 5),
       decoration: BoxDecoration(
         borderRadius: radius,
-        border: Border.all(color: context.scheme.primaryContainer, width: 2.5),
+        border: Border.all(color: context.scheme.primaryContainer, width: 0.8),
+        color: context.scheme.primaryContainer.withAlpha(100),
       ),
       child: ListTile(
-        contentPadding: EdgeInsets.symmetric(vertical: 7.5, horizontal: 25),
+        contentPadding: EdgeInsets.symmetric(vertical: 2.5, horizontal: 25),
         title: Text(
           category.name,
           style: TextStyle(color: context.scheme.onSurface.withAlpha(180)),
